@@ -29,7 +29,8 @@
     .mascot{right:auto; left:-12vw; bottom:-8vh; width:min(40vw,580px); transform:rotate(6deg)}
   }
   main{position:relative; z-index:2; width:min(94vw,620px); padding:28px; text-align:center}
-  h1{margin:0 0 10px; font-size:clamp(42px,8vw,68px); color:var(--cream); letter-spacing:.01em}
+  h1.logo{margin:0 auto 14px; max-width:min(86vw,440px); padding:6px 10px; border:3px solid var(--brown); border-radius:28px; background:rgba(21,34,56,.55)}
+  h1.logo img{display:block; width:100%; height:auto}
   p{margin:0 0 28px; font-size:clamp(17px,3.2vw,21px); line-height:1.35; color:var(--cream-soft)}
   .dl{
     display:block; padding:20px 26px; border-radius:999px; background:var(--cream);
@@ -63,7 +64,7 @@
 <body>
 <div class="stage"><img class="mascot" src="mascot.svg" alt="" aria-hidden="true"></div>
 <main class="raise">
-  <h1>MIXY</h1>
+  <h1 class="logo"><img src="mixy-lockup.png" alt="mixy" width="420" height="147"></h1>
   <p id="lead">Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
   <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar Mixy</a>
   <div class="phone-actions" id="phoneActions">
@@ -85,9 +86,12 @@
 
   const ua = navigator.userAgent || '';
   const isAndroid = /Android/i.test(ua);
-  const isTV = isAndroid && (/TV|AFT[0-9A-Z]|BRAVIA|MiBOX|Mi Box|SHIELD|Chromecast|Box|MBOX|R69/i.test(ua) || !/Mobile/i.test(ua));
+  const touchPoints = navigator.maxTouchPoints || 0;
+  const wideScreen = Math.min(screen.width, screen.height) >= 720;
+  const tvUA = /TV|AFT|BRAVIA|MiBOX|Mi Box|SHIELD|Chromecast|Box|MBOX|R69|Android TV/i.test(ua);
+  const isTV = isAndroid && (tvUA || (!/Mobile/i.test(ua) && (touchPoints === 0 || wideScreen)));
   const isPhone = isAndroid && !isTV;
-  const touch = matchMedia('(pointer: coarse)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches && touchPoints > 0;
 
   let apkUrl = null, version = '';
   try {
@@ -109,7 +113,7 @@
     dl.textContent = 'Descargando…';
     dl.classList.add('wait');
     setTimeout(() => { if (apkUrl) location.href = apkUrl; }, 600);
-  } else if (isPhone || touch) {
+  } else if (isPhone || coarse) {
     // móvil Android (o táctil): dos caminos claros
     lead.innerHTML = 'MIXY funciona en tu tele <b>y</b> en tu teléfono.<br>¿Dónde lo quieres?';
     dl.style.display = 'none';
