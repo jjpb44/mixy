@@ -23,49 +23,90 @@
     position:absolute; width:min(78vw,560px); height:auto;
     right:-22vw; bottom:-4vh; transform:rotate(-8deg);
     filter:drop-shadow(0 24px 60px rgba(0,0,0,.45));
-    transition:transform .8s cubic-bezier(.2,.8,.2,1);
     user-select:none; pointer-events:none;
   }
   @media (min-width:900px){
     .mascot{right:auto; left:-14vw; bottom:-8vh; width:min(42vw,620px); transform:rotate(6deg)}
   }
   main{position:relative; z-index:2; width:min(92vw,640px); padding:32px; text-align:center}
-  h1{margin:0 0 12px; font-size:clamp(44px,9vw,72px); color:var(--cream); letter-spacing:.01em}
-  p{margin:0 0 36px; font-size:clamp(18px,3.4vw,22px); line-height:1.35; color:var(--cream-soft)}
-  a.dl{
+  h1{margin:0 0 12px; font-size:clamp(44px,9vw,72px); color:var(--cream)}
+  p{margin:0 0 34px; font-size:clamp(18px,3.4vw,22px); line-height:1.35; color:var(--cream-soft)}
+  .dl{
     display:block; padding:22px 28px; border-radius:999px; background:var(--cream);
     color:var(--bg); font-size:clamp(20px,4vw,26px); font-weight:700; text-decoration:none;
     transition:transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
   }
   a.dl:focus-visible,a.dl:hover{transform:scale(1.03); box-shadow:0 0 0 4px var(--blue-bright); outline:none}
-  .meta{margin-top:18px; font-size:14px; color:var(--blue)}
+  .dl.wait{background:var(--surface2); color:var(--blue-bright); cursor:default}
+  .dl.wait:hover,.dl.wait:focus-visible{transform:none; box-shadow:none}
+  .meta{margin-top:16px; font-size:14px; color:var(--blue); line-height:1.6}
   .meta a{color:var(--blue-bright)}
+  .alt{margin-top:14px; font-size:16px; color:var(--cream-soft); display:none}
+  .alt b{color:var(--cream)}
   .raise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
   @keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
-  @media (prefers-reduced-motion:reduce){.raise{animation:none} .mascot{transition:none}}
+  @media (prefers-reduced-motion:reduce){.raise{animation:none}}
 </style>
 </head>
 <body>
-<div class="stage"><img class="mascot" src="mascot.png" alt="Mixy" aria-hidden="true"></div>
+<div class="stage"><img class="mascot" src="mascot.png" alt="" aria-hidden="true"></div>
 <main class="raise">
   <h1>Mixy</h1>
-  <p>Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
+  <p id="lead">Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
   <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar Mixy</a>
-  <div class="meta"><span id="ver">Buscando la última versión…</span> · <a href="https://github.com/jjpb44/mixy/releases">todas las versiones</a></div>
+  <div class="meta" id="meta"><span id="ver">Buscando la última versión…</span></div>
+  <div class="alt" id="alt">Abre este enlace en tu <b>Smart TV</b> o TV box:<br><b>spoo.me/mixy</b></div>
 </main>
 <script>
 (async () => {
-  const link = document.getElementById('dl');
+  const dl   = document.getElementById('dl');
   const ver  = document.getElementById('ver');
+  const meta = document.getElementById('meta');
+  const alt  = document.getElementById('alt');
+  const lead = document.getElementById('lead');
+
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const isTV = isAndroid && (/TV|AFT[0-9A-Z]|BRAVIA|MiBOX|Mi Box|SHIELD|Chromecast|Box|MBOX|R69/i.test(ua) || !/Mobile/i.test(ua));
+  const isPhone = isAndroid && !isTV;
+
+  // 1. resolver la última release
+  let apkUrl = null, version = null;
   try {
     const r = await fetch('https://api.github.com/repos/jjpb44/mixy/releases/latest', {cache:'no-store'});
-    if (!r.ok) throw new Error('sin release');
-    const j = await r.json();
-    const apk = (j.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
-    if (apk) { link.href = apk.browser_download_url; }
-    ver.textContent = (j.tag_name || '').replace(/^v/, 'versión ') + (apk ? ' · ' + (apk.size/1048576).toFixed(1) + ' MB' : '');
-  } catch (e) {
+    if (r.ok) {
+      const j = await r.json();
+      const apk = (j.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
+      if (apk) { apkUrl = apk.browser_download_url; version = (j.tag_name||'').replace(/^v/,'') + ' · ' + (apk.size/1048576).toFixed(1) + ' MB'; }
+      else if (j.tag_name) version = (j.tag_name||'').replace(/^v/,'');
+    }
+  } catch (e) {}
+
+  if (apkUrl) {
+    dl.href = apkUrl;
+    ver.textContent = version ? 'versión ' + version : 'versión más reciente';
+  } else {
     ver.textContent = 'versión más reciente';
+  }
+
+  // 2. comportamiento según dispositivo
+  if (isTV) {
+    lead.innerHTML = 'Detectamos tu televisor.<br>Descargando Mixy…';
+    dl.textContent = 'Descargando…';
+    dl.classList.add('wait');
+    setTimeout(() => { if (apkUrl) location.href = apkUrl; }, 700);
+    alt.style.display = 'block';
+    alt.innerHTML = 'Si no inicia sola, toca <b>Descargar</b> otra vez.';
+    dl.classList.remove('wait');
+    dl.textContent = 'Descargar Mixy';
+  } else if (!isPhone) {
+    // escritorio / iPhone / tablet: no descargar, guiar
+    lead.innerHTML = 'Mixy se instala en tu televisor.<br>No en este dispositivo.';
+    dl.textContent = 'Abre spoo.me/mixy en tu Smart TV';
+    dl.classList.add('wait');
+    dl.removeAttribute('href');
+    alt.style.display = 'block';
+    meta.insertAdjacentHTML('afterend', '');
   }
 })();
 </script>
