@@ -109,11 +109,12 @@
   else ver.textContent = 'versión más reciente';
 
   if (isTV) {
-    // TV box: descarga automática y layout simple
+    // TV box: descarga automática (click en el enlace, más compatible que location)
     lead.innerHTML = 'Detectamos tu televisor.<br>Descargando mixy…';
-    dl.textContent = 'Descargando…';
-    dl.classList.add('wait');
-    setTimeout(() => { if (apkUrl) location.href = apkUrl; }, 600);
+    dl.textContent = 'Descargar mixy';
+    alt.style.display = 'block';
+    alt.innerHTML = 'Si no inicia sola, toca el botón.';
+    setTimeout(() => { if (apkUrl) dl.click(); }, 700);
   } else if (isPhone || coarse) {
     // móvil Android (o táctil): dos caminos claros
     lead.innerHTML = 'mixy funciona en tu tele <b>y</b> en tu teléfono.<br>¿Dónde lo quieres?';
