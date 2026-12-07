@@ -1,13 +1,73 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="es">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mixy — Media Center</title>
-<meta http-equiv="refresh" content="0;url=https://drinking-subjective-italiano-deeper.trycloudflare.com/apk/dev.mixy/universal">
-<style>body{font-family:system-ui;background:#0b1220;color:#e6edf3;display:grid;place-items:center;height:100vh;margin:0}main{text-align:center}a{color:#58a6ff}</style>
-</head><body><main>
-<h1>Mixy — Media Center</h1>
-<p>Descargando el instalador…</p>
-<p><a href="https://drinking-subjective-italiano-deeper.trycloudflare.com/apk/dev.mixy/universal">Toca aquí si no inicia solo</a></p>
+<meta name="description" content="Mixy prepara tu tele: instala, conecta y configura todo en un par de pasos.">
+<link rel="icon" href="icon.png">
+<style>
+  :root{
+    --bg:#0B1424; --surface:#152238; --surface2:#1E314F; --line:#2A3F5F;
+    --cream:#FAE39D; --cream-soft:#FEF0D6; --blue:#7191B8; --blue-bright:#8FB3DC;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--cream-soft);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:grid; place-items:center; overflow:hidden;
+  }
+  .stage{position:fixed; inset:0; overflow:hidden}
+  .mascot{
+    position:absolute; width:min(78vw,560px); height:auto;
+    right:-22vw; bottom:-4vh; transform:rotate(-8deg);
+    filter:drop-shadow(0 24px 60px rgba(0,0,0,.45));
+    transition:transform .8s cubic-bezier(.2,.8,.2,1);
+    user-select:none; pointer-events:none;
+  }
+  @media (min-width:900px){
+    .mascot{right:auto; left:-14vw; bottom:-8vh; width:min(42vw,620px); transform:rotate(6deg)}
+  }
+  main{position:relative; z-index:2; width:min(92vw,640px); padding:32px; text-align:center}
+  h1{margin:0 0 12px; font-size:clamp(44px,9vw,72px); color:var(--cream); letter-spacing:.01em}
+  p{margin:0 0 36px; font-size:clamp(18px,3.4vw,22px); line-height:1.35; color:var(--cream-soft)}
+  a.dl{
+    display:block; padding:22px 28px; border-radius:999px; background:var(--cream);
+    color:var(--bg); font-size:clamp(20px,4vw,26px); font-weight:700; text-decoration:none;
+    transition:transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
+  }
+  a.dl:focus-visible,a.dl:hover{transform:scale(1.03); box-shadow:0 0 0 4px var(--blue-bright); outline:none}
+  .meta{margin-top:18px; font-size:14px; color:var(--blue)}
+  .meta a{color:var(--blue-bright)}
+  .raise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){.raise{animation:none} .mascot{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage"><img class="mascot" src="mascot.png" alt="Mixy" aria-hidden="true"></div>
+<main class="raise">
+  <h1>Mixy</h1>
+  <p>Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
+  <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar Mixy</a>
+  <div class="meta"><span id="ver">Buscando la última versión…</span> · <a href="https://github.com/jjpb44/mixy/releases">todas las versiones</a></div>
 </main>
-<script>location.replace("https://drinking-subjective-italiano-deeper.trycloudflare.com/apk/dev.mixy/universal");</script>
-</body></html>
+<script>
+(async () => {
+  const link = document.getElementById('dl');
+  const ver  = document.getElementById('ver');
+  try {
+    const r = await fetch('https://api.github.com/repos/jjpb44/mixy/releases/latest', {cache:'no-store'});
+    if (!r.ok) throw new Error('sin release');
+    const j = await r.json();
+    const apk = (j.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
+    if (apk) { link.href = apk.browser_download_url; }
+    ver.textContent = (j.tag_name || '').replace(/^v/, 'versión ') + (apk ? ' · ' + (apk.size/1048576).toFixed(1) + ' MB' : '');
+  } catch (e) {
+    ver.textContent = 'versión más reciente';
+  }
+})();
+</script>
+</body>
+</html>
