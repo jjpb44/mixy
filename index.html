@@ -66,7 +66,7 @@
 <main class="raise">
   <h1 class="logo"><img src="mixy-lockup.png" alt="mixy" width="420" height="147"></h1>
   <p id="lead">Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
-  <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar Mixy</a>
+  <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar mixy</a>
   <div class="phone-actions" id="phoneActions">
     <a href="#" id="phoneDl">Instalar Mixy en este teléfono</a>
     <a href="#" id="tvHelp">Cómo instalarlo en tu TV →</a>
@@ -110,7 +110,7 @@
 
   if (isTV) {
     // TV box: descarga automática y layout simple
-    lead.innerHTML = 'Detectamos tu televisor.<br>Descargando Mixy…';
+    lead.innerHTML = 'Detectamos tu televisor.<br>Descargando mixy…';
     dl.textContent = 'Descargando…';
     dl.classList.add('wait');
     setTimeout(() => { if (apkUrl) location.href = apkUrl; }, 600);
