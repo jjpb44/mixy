@@ -88,8 +88,9 @@
   const isAndroid = /Android/i.test(ua);
   const touchPoints = navigator.maxTouchPoints || 0;
   const wideScreen = Math.min(screen.width, screen.height) >= 720;
-  const tvUA = /TV|AFT|BRAVIA|MiBOX|Mi Box|SHIELD|Chromecast|Box|MBOX|R69|Android TV/i.test(ua);
-  const isTV = isAndroid && (tvUA || (!/Mobile/i.test(ua) && (touchPoints === 0 || wideScreen)));
+  const tvUA = /TV|AFT|BRAVIA|MiBOX|Mi Box|SHIELD|Chromecast|Box|MBOX|R69/i.test(ua);
+  // muchos navegadores de TV se anuncian como "Mobile": el tamaño de pantalla manda
+  const isTV = isAndroid && (tvUA || Math.max(screen.width, screen.height) >= 960);
   const isPhone = isAndroid && !isTV;
   const coarse = matchMedia('(pointer: coarse)').matches && touchPoints > 0;
 
@@ -115,7 +116,7 @@
     setTimeout(() => { if (apkUrl) location.href = apkUrl; }, 600);
   } else if (isPhone || coarse) {
     // móvil Android (o táctil): dos caminos claros
-    lead.innerHTML = 'MIXY funciona en tu tele <b>y</b> en tu teléfono.<br>¿Dónde lo quieres?';
+    lead.innerHTML = 'mixy funciona en tu tele <b>y</b> en tu teléfono.<br>¿Dónde lo quieres?';
     dl.style.display = 'none';
     pa.style.display = 'grid';
     pdl.textContent = 'Instalar en este teléfono (' + (version || 'última') + ')';
