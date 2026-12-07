@@ -9,69 +9,87 @@
 <style>
   :root{
     --bg:#0B1424; --surface:#152238; --surface2:#1E314F; --line:#2A3F5F;
-    --cream:#FAE39D; --cream-soft:#FEF0D6; --blue:#7191B8; --blue-bright:#8FB3DC;
+    --cream:#FAE39D; --cream-soft:#FEF0D6; --blue:#7191B8; --blue-bright:#8FB3DC; --brown:#976B5E;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%}
+  html,body{margin:0;min-height:100%}
   body{
     background:var(--bg); color:var(--cream-soft);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    display:grid; place-items:center; overflow:hidden;
+    display:grid; place-items:center; min-height:100dvh; overflow-x:hidden;
   }
-  .stage{position:fixed; inset:0; overflow:hidden}
+  .stage{position:fixed; inset:0; overflow:hidden; pointer-events:none}
   .mascot{
-    position:absolute; width:min(78vw,560px); height:auto;
-    right:-22vw; bottom:-4vh; transform:rotate(-8deg);
+    position:absolute; width:min(70vw,480px); height:auto;
+    right:-18vw; bottom:-3vh; transform:rotate(-7deg);
     filter:drop-shadow(0 24px 60px rgba(0,0,0,.45));
-    user-select:none; pointer-events:none;
+    user-select:none;
   }
   @media (min-width:900px){
-    .mascot{right:auto; left:-14vw; bottom:-8vh; width:min(42vw,620px); transform:rotate(6deg)}
+    .mascot{right:auto; left:-12vw; bottom:-8vh; width:min(40vw,580px); transform:rotate(6deg)}
   }
-  main{position:relative; z-index:2; width:min(92vw,640px); padding:32px; text-align:center}
-  h1{margin:0 0 12px; font-size:clamp(44px,9vw,72px); color:var(--cream)}
-  p{margin:0 0 34px; font-size:clamp(18px,3.4vw,22px); line-height:1.35; color:var(--cream-soft)}
+  main{position:relative; z-index:2; width:min(94vw,620px); padding:28px; text-align:center}
+  h1{margin:0 0 10px; font-size:clamp(42px,8vw,68px); color:var(--cream); letter-spacing:.01em}
+  p{margin:0 0 28px; font-size:clamp(17px,3.2vw,21px); line-height:1.35; color:var(--cream-soft)}
   .dl{
-    display:block; padding:22px 28px; border-radius:999px; background:var(--cream);
-    color:var(--bg); font-size:clamp(20px,4vw,26px); font-weight:700; text-decoration:none;
+    display:block; padding:20px 26px; border-radius:999px; background:var(--cream);
+    color:var(--bg); font-size:clamp(19px,3.8vw,25px); font-weight:700; text-decoration:none;
+    border:3px solid var(--brown);
     transition:transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s;
   }
   a.dl:focus-visible,a.dl:hover{transform:scale(1.03); box-shadow:0 0 0 4px var(--blue-bright); outline:none}
-  .dl.wait{background:var(--surface2); color:var(--blue-bright); cursor:default}
+  .dl.wait{background:var(--surface2); color:var(--blue-bright); border-color:var(--line); cursor:default}
   .dl.wait:hover,.dl.wait:focus-visible{transform:none; box-shadow:none}
-  .meta{margin-top:16px; font-size:14px; color:var(--blue); line-height:1.6}
+  .meta{margin-top:14px; font-size:14px; color:var(--blue); line-height:1.6}
   .meta a{color:var(--blue-bright)}
-  .alt{margin-top:14px; font-size:16px; color:var(--cream-soft); display:none}
+  .alt{margin-top:16px; font-size:16px; color:var(--cream-soft); display:none; line-height:1.5}
   .alt b{color:var(--cream)}
-  .raise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
-  @keyframes rise{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:none}}
+  .phone-actions{display:none; gap:12px; margin-top:18px; grid-template-columns:1fr}
+  .phone-actions a{
+    display:block; padding:16px 18px; border-radius:18px; background:var(--surface);
+    border:1px solid var(--line); color:var(--cream-soft); text-decoration:none;
+    font-size:17px; transition:border-color .2s, transform .2s;
+  }
+  .phone-actions a:focus-visible,.phone-actions a:hover{border-color:var(--blue-bright); transform:translateY(-2px); outline:none}
+  .raise{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0; transform:translateY(12px)}to{opacity:1; transform:none}}
   @media (prefers-reduced-motion:reduce){.raise{animation:none}}
+  @media (max-width:480px){
+    main{padding:20px 18px}
+    .mascot{width:min(84vw,420px); right:-26vw; bottom:-2vh; opacity:.9}
+  }
 </style>
 </head>
 <body>
-<div class="stage"><img class="mascot" src="mascot.png" alt="" aria-hidden="true"></div>
+<div class="stage"><img class="mascot" src="mascot.svg" alt="" aria-hidden="true"></div>
 <main class="raise">
-  <h1>Mixy</h1>
+  <h1>MIXY</h1>
   <p id="lead">Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
   <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar Mixy</a>
+  <div class="phone-actions" id="phoneActions">
+    <a href="#" id="phoneDl">Instalar Mixy en este teléfono</a>
+    <a href="#" id="tvHelp">Cómo instalarlo en tu TV →</a>
+  </div>
   <div class="meta" id="meta"><span id="ver">Buscando la última versión…</span></div>
-  <div class="alt" id="alt">Abre este enlace en tu <b>Smart TV</b> o TV box:<br><b>spoo.me/mixy</b></div>
+  <div class="alt" id="alt"></div>
 </main>
 <script>
 (async () => {
-  const dl   = document.getElementById('dl');
-  const ver  = document.getElementById('ver');
-  const meta = document.getElementById('meta');
-  const alt  = document.getElementById('alt');
-  const lead = document.getElementById('lead');
+  const dl    = document.getElementById('dl');
+  const ver   = document.getElementById('ver');
+  const alt   = document.getElementById('alt');
+  const lead  = document.getElementById('lead');
+  const pa    = document.getElementById('phoneActions');
+  const pdl   = document.getElementById('phoneDl');
+  const tvh   = document.getElementById('tvHelp');
 
   const ua = navigator.userAgent || '';
   const isAndroid = /Android/i.test(ua);
   const isTV = isAndroid && (/TV|AFT[0-9A-Z]|BRAVIA|MiBOX|Mi Box|SHIELD|Chromecast|Box|MBOX|R69/i.test(ua) || !/Mobile/i.test(ua));
   const isPhone = isAndroid && !isTV;
+  const touch = matchMedia('(pointer: coarse)').matches;
 
-  // 1. resolver la última release
-  let apkUrl = null, version = null;
+  let apkUrl = null, version = '';
   try {
     const r = await fetch('https://api.github.com/repos/jjpb44/mixy/releases/latest', {cache:'no-store'});
     if (r.ok) {
@@ -82,31 +100,39 @@
     }
   } catch (e) {}
 
-  if (apkUrl) {
-    dl.href = apkUrl;
-    ver.textContent = version ? 'versión ' + version : 'versión más reciente';
-  } else {
-    ver.textContent = 'versión más reciente';
-  }
+  if (apkUrl) { dl.href = apkUrl; pdl.href = apkUrl; ver.textContent = version ? 'versión ' + version : 'versión más reciente'; }
+  else ver.textContent = 'versión más reciente';
 
-  // 2. comportamiento según dispositivo
   if (isTV) {
+    // TV box: descarga automática y layout simple
     lead.innerHTML = 'Detectamos tu televisor.<br>Descargando Mixy…';
     dl.textContent = 'Descargando…';
     dl.classList.add('wait');
-    setTimeout(() => { if (apkUrl) location.href = apkUrl; }, 700);
+    setTimeout(() => { if (apkUrl) location.href = apkUrl; }, 600);
+  } else if (isPhone || touch) {
+    // móvil Android (o táctil): dos caminos claros
+    lead.innerHTML = 'MIXY funciona en tu tele <b>y</b> en tu teléfono.<br>¿Dónde lo quieres?';
+    dl.style.display = 'none';
+    pa.style.display = 'grid';
+    pdl.textContent = 'Instalar en este teléfono (' + (version || 'última') + ')';
+    tvh.textContent = 'Instalarlo en mi TV / TV box →';
+    tvh.href = '#tv';
+    tvh.addEventListener('click', (e) => {
+      e.preventDefault();
+      lead.innerHTML = 'Abre <b>spoo.me/mixy</b> en tu Smart TV o TV box.<br>Se descarga solo.';
+      tvh.textContent = 'Listo, entendido';
+      tvh.addEventListener('click', (ev) => { ev.preventDefault(); location.reload(); }, {once:true});
+    });
     alt.style.display = 'block';
-    alt.innerHTML = 'Si no inicia sola, toca <b>Descargar</b> otra vez.';
-    dl.classList.remove('wait');
-    dl.textContent = 'Descargar Mixy';
-  } else if (!isPhone) {
-    // escritorio / iPhone / tablet: no descargar, guiar
+    alt.innerHTML = 'También puedes enviar el APK a tu tele por <b>LocalSend</b>.';
+  } else {
+    // escritorio: guiar, no descargar
     lead.innerHTML = 'Mixy se instala en tu televisor.<br>No en este dispositivo.';
     dl.textContent = 'Abre spoo.me/mixy en tu Smart TV';
     dl.classList.add('wait');
     dl.removeAttribute('href');
     alt.style.display = 'block';
-    meta.insertAdjacentHTML('afterend', '');
+    alt.innerHTML = 'Desde el televisor: abre el navegador y escribe <b>spoo.me/mixy</b>.';
   }
 })();
 </script>
