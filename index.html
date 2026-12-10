@@ -41,6 +41,19 @@
   a.dl:focus-visible,a.dl:hover{transform:scale(1.03); box-shadow:0 0 0 4px var(--blue-bright); outline:none}
   .dl.wait{background:var(--surface2); color:var(--blue-bright); border-color:var(--line); cursor:default}
   .dl.wait:hover,.dl.wait:focus-visible{transform:none; box-shadow:none}
+  .notice{
+    display:none; margin:0 auto 10px; padding:14px 18px; border-radius:18px;
+    background:var(--surface); border:2px solid var(--cream); color:var(--cream);
+    font-weight:700; font-size:clamp(15px,2.8vw,18px); line-height:1.35;
+  }
+  .notice small{display:block; margin-top:4px; color:var(--cream-soft); font-weight:400}
+  .arrow{
+    display:none; color:var(--cream); font-size:clamp(38px,9vw,58px); line-height:1;
+    margin:2px 0 6px; animation:bounce 1.2s ease-in-out infinite;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.4));
+  }
+  @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+  @media (prefers-reduced-motion:reduce){.arrow{animation:none}}
   .meta{margin-top:14px; font-size:14px; color:var(--blue); line-height:1.6}
   .meta a{color:var(--blue-bright)}
   .alt{margin-top:16px; font-size:16px; color:var(--cream-soft); display:none; line-height:1.5}
@@ -66,6 +79,8 @@
 <main class="raise">
   <h1 class="logo"><img src="mixy-wordmark.png" alt="mixy" width="380" height="172"></h1>
   <p id="lead">Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
+  <div class="notice" id="notice">Ya descargaste mixy<small>Toca el botón de abajo para instalar el paquete.</small></div>
+  <div class="arrow" id="arrow" aria-hidden="true">↓</div>
   <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar mixy</a>
   <div class="phone-actions" id="phoneActions">
     <a href="#" id="phoneDl">Instalar mixy en este teléfono</a>
@@ -83,11 +98,17 @@
   const pa    = document.getElementById('phoneActions');
   const pdl   = document.getElementById('phoneDl');
   const tvh   = document.getElementById('tvHelp');
+  const notice= document.getElementById('notice');
+  const arrow = document.getElementById('arrow');
+
+  const KEY = 'mixy_downloaded';
+  let downloaded = false;
+  try { downloaded = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  function markDownloaded(){ try { localStorage.setItem(KEY, '1'); } catch (e) {} }
 
   const ua = navigator.userAgent || '';
   const isAndroid = /Android/i.test(ua);
   const touchPoints = navigator.maxTouchPoints || 0;
-  const wideScreen = Math.min(screen.width, screen.height) >= 720;
   const tvUA = /TV|AFT|BRAVIA|MiBOX|Mi Box|SHIELD|Chromecast|Box|MBOX|R69/i.test(ua);
   // muchos navegadores de TV se anuncian como "Mobile": el tamaño de pantalla manda
   const isTV = isAndroid && (tvUA || Math.max(screen.width, screen.height) >= 960);
@@ -108,13 +129,26 @@
   if (apkUrl) { dl.href = apkUrl; pdl.href = apkUrl; ver.textContent = version ? 'versión ' + version : 'versión más reciente'; }
   else ver.textContent = 'versión más reciente';
 
+  dl.addEventListener('click', () => { markDownloaded(); });
+
   if (isTV) {
-    // TV box: descarga automática (click en el enlace, más compatible que location)
-    lead.innerHTML = 'Detectamos tu televisor.<br>Descargando mixy…';
-    dl.textContent = 'Descargar mixy';
-    alt.style.display = 'block';
-    alt.innerHTML = 'Si no inicia sola, toca el botón.';
-    setTimeout(() => { if (apkUrl) dl.click(); }, 700);
+    if (downloaded) {
+      // ya se descargó: no repetir descarga, guiar a instalar el paquete
+      lead.innerHTML = 'Ya descargaste mixy.<br>Instala el paquete para terminar.';
+      dl.textContent = 'Instalar mixy';
+      notice.style.display = 'block';
+      arrow.style.display = 'block';
+      alt.style.display = 'block';
+      alt.innerHTML = 'Si no abre el instalador, busca el archivo en <b>Descargas</b> de tu televisor.';
+      dl.focus();
+    } else {
+      // TV box: descarga automática (click en el enlace, más compatible que location)
+      lead.innerHTML = 'Detectamos tu televisor.<br>Descargando mixy…';
+      dl.textContent = 'Descargar mixy';
+      alt.style.display = 'block';
+      alt.innerHTML = 'Si no inicia sola, toca el botón.';
+      setTimeout(() => { if (apkUrl) { dl.click(); markDownloaded(); } }, 700);
+    }
   } else if (isPhone || coarse) {
     // móvil Android (o táctil): dos caminos claros
     lead.innerHTML = 'mixy funciona en tu tele <b>y</b> en tu teléfono.<br>¿Dónde lo quieres?';
