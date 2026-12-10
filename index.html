@@ -79,7 +79,7 @@
 <main class="raise">
   <h1 class="logo"><img src="mixy-wordmark.png" alt="mixy" width="380" height="172"></h1>
   <p id="lead">Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
-  <div class="notice" id="notice">Ya descargaste mixy<small>Toca el botón de abajo para instalar el paquete.</small></div>
+  <div class="notice" id="notice">Ya descargaste mixy<small>Toca el botón para abrir Descargas.</small></div>
   <div class="arrow" id="arrow" aria-hidden="true">↓</div>
   <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar mixy</a>
   <div class="phone-actions" id="phoneActions">
@@ -105,6 +105,13 @@
   let downloaded = false;
   try { downloaded = localStorage.getItem(KEY) === '1'; } catch (e) {}
   function markDownloaded(){ try { localStorage.setItem(KEY, '1'); } catch (e) {} }
+  // Abre la app de Descargas del televisor (Chrome Android). En navegadores
+  // sin soporte de intent:// se queda en esta misma página.
+  function openDownloads(){
+    const fb = encodeURIComponent(location.href);
+    location.href = 'intent://#Intent;action=android.intent.action.VIEW_DOWNLOADS;' +
+                    'S.browser_fallback_url=' + fb + ';end';
+  }
 
   const ua = navigator.userAgent || '';
   const isAndroid = /Android/i.test(ua);
@@ -133,21 +140,29 @@
 
   if (isTV) {
     if (downloaded) {
-      // ya se descargó: no repetir descarga, guiar a instalar el paquete
-      lead.innerHTML = 'Ya descargaste mixy.<br>Instala el paquete para terminar.';
-      dl.textContent = 'Instalar mixy';
+      // ya se descargó: NUNCA volver a bajar el paquete; abrir Descargas
+      lead.innerHTML = 'mixy ya está en tu tele.<br>Solo falta instalarlo.';
+      dl.removeAttribute('href');
+      dl.textContent = 'Abrir Descargas';
+      dl.addEventListener('click', (e) => { e.preventDefault(); openDownloads(); });
       notice.style.display = 'block';
       arrow.style.display = 'block';
       alt.style.display = 'block';
-      alt.innerHTML = 'Si no abre el instalador, busca el archivo en <b>Descargas</b> de tu televisor.';
+      alt.innerHTML = 'Toca <b>mixy.apk</b> en Descargas y elige <b>Instalar</b>. ' +
+                      '¿No está el archivo? <a href="#" id="again">Descargar de nuevo</a>';
+      const again = document.getElementById('again');
+      if (again) again.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (apkUrl) location.href = apkUrl;
+      });
       dl.focus();
     } else {
       // TV box: descarga automática (click en el enlace, más compatible que location)
       lead.innerHTML = 'Detectamos tu televisor.<br>Descargando mixy…';
       dl.textContent = 'Descargar mixy';
       alt.style.display = 'block';
-      alt.innerHTML = 'Si no inicia sola, toca el botón.';
       setTimeout(() => { if (apkUrl) { dl.click(); markDownloaded(); } }, 700);
+      alt.innerHTML = 'Cuando termine, toca la notificación de descarga y elige <b>Instalar</b>.';
     }
   } else if (isPhone || coarse) {
     // móvil Android (o táctil): dos caminos claros
