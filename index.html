@@ -79,10 +79,6 @@
   const pdl  = document.getElementById('phoneDl');
   const tvh  = document.getElementById('tvHelp');
 
-  const KEY = 'mixy_downloaded';
-  const readFlag  = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
-  const writeFlag = ()  => { try { localStorage.setItem(KEY, '1'); } catch (e) {} };
-
   // Abre la app de Descargas del televisor (Chrome Android). En navegadores
   // sin soporte de intent:// se queda en esta misma página.
   function openDownloads(){
@@ -135,11 +131,21 @@
     const a = document.createElement('a');
     a.href = url; a.download = ''; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
-    writeFlag();
   }
 
   // ---- TV: un solo botón que evoluciona, sin textos extra ----
-  // Descargar mixy → Descargando… → Instalar mixy (abre Descargas)
+  // Descargando Mixy… → Instalar mixy (abre Descargas)
+  // La web no puede listar Descargas, así que nunca se asume que el APK ya está:
+  // cada carga vuelve a descargarlo y solo entonces aparece "Instalar mixy".
+  function tvDownloadingMode(){
+    lead.innerHTML = 'Detectamos tu televisor.<br>Preparando la descarga…';
+    dl.removeAttribute('href');
+    dl.classList.add('wait');
+    dl.textContent = 'Descargando Mixy…';
+    // si el navegador bloquea la descarga automática, tocar el botón la lanza
+    dl.onclick = (e) => { e.preventDefault(); startDownload(apkUrl); };
+  }
+
   function tvInstallMode(){
     lead.innerHTML = 'mixy ya está en tu tele.<br>Solo falta instalarlo.';
     dl.removeAttribute('href');
@@ -151,32 +157,22 @@
     dl.focus();
   }
 
-  function tvDownloadMode(){
+  function tvManualMode(){
     dl.textContent = 'Descargar mixy';
     dl.classList.remove('wait');
     dl.href = apkUrl || 'https://github.com/jjpb44/mixy/releases/latest';
-    dl.onclick = () => { writeFlag(); };
+    dl.onclick = null;
     lead.innerHTML = 'mixy se instala en tu televisor.<br>Descárgalo y ábrelo.';
     ver.textContent = version ? 'versión ' + version : 'versión más reciente';
     dl.focus();
   }
 
   if (isTV) {
-    const ok = await apkExists(apkUrl);
-    if (!ok) {
+    if (!(await apkExists(apkUrl))) {
       // la última release no trae un APK de mixy: nunca prometer "Instalar"
-      tvDownloadMode();
-    } else if (readFlag()) {
-      // sesión previa con descarga: directo a instalar
-      tvInstallMode();
+      tvManualMode();
     } else {
-      // TV box: descarga automática; el botón muestra el progreso y luego cambia
-      lead.innerHTML = 'Detectamos tu televisor.<br>Preparando la descarga…';
-      dl.removeAttribute('href');
-      dl.classList.add('wait');
-      dl.textContent = 'Descargando…';
-      // si el navegador bloquea la descarga automática, tocar el botón la lanza
-      dl.onclick = (e) => { e.preventDefault(); startDownload(apkUrl); };
+      tvDownloadingMode();
       // estimación conservadora de duración por tamaño (≥2 MB/s), entre 8s y 40s
       const waitMs = apkMB > 0 ? Math.min(40000, Math.max(8000, apkMB / 2 * 1000)) : 12000;
       setTimeout(() => startDownload(apkUrl), 600);
@@ -184,8 +180,6 @@
     }
     return;
   }
-
-  dl.addEventListener('click', writeFlag);
 
   if (isPhone || coarse) {
     // móvil Android (o táctil): dos caminos claros
