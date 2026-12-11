@@ -100,14 +100,18 @@
   const isPhone = isAndroid && !isTV;
   const coarse = matchMedia('(pointer: coarse)').matches && touchPoints > 0;
 
-  let apkUrl = null, apkMB = 0, version = '';
+  // nombre esperado del paquete en la última release: mixy.apk, mixy-1.2.3.apk, mixy_tv.apk…
+  const APK_RE = /^mixy[\w.\-]*\.apk$/i;
+
+  let apkUrl = null, apkMB = 0, apkName = '', version = '';
   try {
     const r = await fetch('https://api.github.com/repos/jjpb44/mixy/releases/latest', {cache:'no-store'});
     if (r.ok) {
       const j = await r.json();
-      const apk = (j.assets || []).find(a => a.name.toLowerCase().endsWith('.apk'));
+      const apk = (j.assets || []).find(a => APK_RE.test((a.name || '').trim()) && a.size > 0);
       if (apk) {
         apkUrl = apk.browser_download_url;
+        apkName = (apk.name || '').trim();
         apkMB  = apk.size / 1048576;
         version = (j.tag_name||'').replace(/^v/,'') + ' · ' + apkMB.toFixed(1) + ' MB';
       } else if (j.tag_name) version = (j.tag_name||'').replace(/^v/,'');
@@ -117,6 +121,23 @@
   if (apkUrl) { dl.href = apkUrl; pdl.href = apkUrl; ver.textContent = version ? 'versión ' + version : 'versión más reciente'; }
   else ver.textContent = 'versión más reciente';
 
+  // ¿existe de verdad el APK de la última release? regex sobre el nombre + HEAD.
+  // Si CORS bloquea el HEAD, el regex ya validó el asset: no bloqueamos.
+  async function apkExists(url){
+    if (!url) return false;
+    const name = url.split('/').pop().split('?')[0];
+    if (!APK_RE.test(decodeURIComponent(name))) return false;
+    try { const h = await fetch(url, {method:'HEAD', redirect:'follow'}); return h.ok; } catch (e) { return true; }
+  }
+
+  // descarga sin abandonar la página (location.href la mata en muchos navegadores de TV)
+  function startDownload(url){
+    const a = document.createElement('a');
+    a.href = url; a.download = ''; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    writeFlag();
+  }
+
   // ---- TV: un solo botón que evoluciona, sin textos extra ----
   // Descargar mixy → Descargando… → Instalar mixy (abre Descargas)
   function tvInstallMode(){
@@ -125,13 +146,27 @@
     dl.textContent = 'Instalar mixy';
     dl.classList.remove('wait');
     dl.onclick = (e) => { e.preventDefault(); openDownloads(); };
-    ver.innerHTML = 'Toca <b>mixy.apk</b> en Descargas y elige <b>Instalar</b>' +
+    ver.innerHTML = 'Toca <b>' + (apkName || 'mixy.apk') + '</b> en Descargas y elige <b>Instalar</b>' +
       (apkUrl ? ' · <a href="' + apkUrl + '">descargar de nuevo</a>' : '');
     dl.focus();
   }
 
+  function tvDownloadMode(){
+    dl.textContent = 'Descargar mixy';
+    dl.classList.remove('wait');
+    dl.href = apkUrl || 'https://github.com/jjpb44/mixy/releases/latest';
+    dl.onclick = () => { writeFlag(); };
+    lead.innerHTML = 'mixy se instala en tu televisor.<br>Descárgalo y ábrelo.';
+    ver.textContent = version ? 'versión ' + version : 'versión más reciente';
+    dl.focus();
+  }
+
   if (isTV) {
-    if (readFlag() && apkUrl) {
+    const ok = await apkExists(apkUrl);
+    if (!ok) {
+      // la última release no trae un APK de mixy: nunca prometer "Instalar"
+      tvDownloadMode();
+    } else if (readFlag()) {
       // sesión previa con descarga: directo a instalar
       tvInstallMode();
     } else {
@@ -140,13 +175,12 @@
       dl.removeAttribute('href');
       dl.classList.add('wait');
       dl.textContent = 'Descargando…';
+      // si el navegador bloquea la descarga automática, tocar el botón la lanza
+      dl.onclick = (e) => { e.preventDefault(); startDownload(apkUrl); };
       // estimación conservadora de duración por tamaño (≥2 MB/s), entre 8s y 40s
       const waitMs = apkMB > 0 ? Math.min(40000, Math.max(8000, apkMB / 2 * 1000)) : 12000;
-      setTimeout(() => { if (apkUrl) { window.location.href = apkUrl; writeFlag(); } }, 600);
-      setTimeout(() => {
-        if (apkUrl) tvInstallMode();
-        else { dl.textContent = 'Descargar mixy'; dl.href = 'https://github.com/jjpb44/mixy/releases/latest'; dl.classList.remove('wait'); }
-      }, waitMs);
+      setTimeout(() => startDownload(apkUrl), 600);
+      setTimeout(tvInstallMode, waitMs);
     }
     return;
   }
