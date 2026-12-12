@@ -176,7 +176,7 @@
   }
 
   function tvDownloading(){
-    tvSet('Detectamos tu televisor.<br>Preparando la descarga…', 'Descargando Mixy…',
+    tvSet('Detectamos tu televisor.<br>Preparando la descarga…', 'Descargando mixy…',
           'versión ' + (version || 'más reciente'),
           { wait: true, onclick: (e) => { e.preventDefault(); startDownload(apkUrl); } });
   }
@@ -190,7 +190,7 @@
 
   function tvNoDownloads(){
     tvSet('Tu tele no abrió Descargas.<br>Descarga el APK y ábrelo con un gestor de archivos.',
-          'Descargar Mixy',
+          'Descargar mixy',
           '¿Tu TV no instala APK desde el navegador? Envíalo con <b>LocalSend</b> o por <b>USB</b>.',
           { href: apkUrl || RELEASES });
   }
