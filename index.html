@@ -85,12 +85,33 @@
   const pdl  = document.getElementById('phoneDl');
   const tvh  = document.getElementById('tvHelp');
 
-  // Abre la app de Descargas del televisor (Chrome Android). En navegadores
-  // sin soporte de intent:// se queda en esta misma página.
-  function openDownloads(){
-    const fb = encodeURIComponent(location.href);
-    location.href = 'intent://#Intent;action=android.intent.action.VIEW_DOWNLOADS;' +
+  // Si el TV no tiene app de Descargas, el intent cae en esta misma página con
+  // este hash: así sabemos que falló y no se vuelve a descargar en bucle.
+  const NO_DL = '#sin-descargas';
+
+  // Lanza un intent y resuelve true si algo se abrió (la página pasó a segundo plano).
+  function fireIntent(url){
+    return new Promise((resolve) => {
+      let opened = false;
+      const onVis = () => { if (document.hidden) opened = true; };
+      document.addEventListener('visibilitychange', onVis);
+      location.href = url;
+      setTimeout(() => { document.removeEventListener('visibilitychange', onVis); resolve(opened); }, 1800);
+    });
+  }
+
+  // Abre Descargas: primero el intent genérico y, si el TV no lo tiene
+  // ("no se encuentra ninguna aplicación adecuada"), la actividad de Descargas
+  // de AOSP. Si ninguna abre, onFail().
+  async function openDownloads(onFail){
+    const fb = encodeURIComponent(location.href.split('#')[0] + NO_DL);
+    const generic = 'intent://#Intent;action=android.intent.action.VIEW_DOWNLOADS;' +
                     'S.browser_fallback_url=' + fb + ';end';
+    const aosp = 'intent://#Intent;component=com.android.providers.downloads.ui/.DownloadActivity;' +
+                 'S.browser_fallback_url=' + fb + ';end';
+    if (await fireIntent(generic)) return;
+    if (await fireIntent(aosp)) return;
+    onFail();
   }
 
   const ua = navigator.userAgent || '';
@@ -157,9 +178,21 @@
     dl.removeAttribute('href');
     dl.textContent = 'Instalar mixy';
     dl.classList.remove('wait');
-    dl.onclick = (e) => { e.preventDefault(); openDownloads(); };
+    dl.onclick = (e) => { e.preventDefault(); openDownloads(tvNoDownloadsMode); };
     ver.innerHTML = 'Toca <b>' + (apkName || 'mixy.apk') + '</b> en Descargas y elige <b>Instalar</b>' +
       (apkUrl ? ' · <a href="' + apkUrl + '">descargar de nuevo</a>' : '');
+    dl.focus();
+  }
+
+  // El TV no tiene app de Descargas (o el navegador no la abrió): sin bucle de
+  // descargas, solo un botón manual y la salida alternativa.
+  function tvNoDownloadsMode(){
+    lead.innerHTML = 'Tu tele no abrió Descargas.<br>Descarga el APK y ábrelo con un gestor de archivos.';
+    dl.textContent = 'Descargar Mixy';
+    dl.classList.remove('wait');
+    dl.href = apkUrl || 'https://github.com/jjpb44/mixy/releases/latest';
+    dl.onclick = null;
+    ver.innerHTML = '¿Tu TV no instala APK desde el navegador? Envíalo con <b>LocalSend</b> o por <b>USB</b>.';
     dl.focus();
   }
 
@@ -177,6 +210,9 @@
     if (!(await apkExists(apkUrl))) {
       // la última release no trae un APK de mixy: nunca prometer "Instalar"
       tvManualMode();
+    } else if (location.hash === NO_DL) {
+      // volvimos del intent sin que nada abriera: no descargar otra vez
+      tvNoDownloadsMode();
     } else {
       tvDownloadingMode();
       // estimación conservadora de duración por tamaño (≥2 MB/s), entre 8s y 40s
