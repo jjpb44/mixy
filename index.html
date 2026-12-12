@@ -88,7 +88,6 @@
   // Si el TV no tiene app de Descargas, el intent cae en esta misma página con
   // este hash: así sabemos que falló y no se vuelve a descargar en bucle.
   const NO_DL = '#sin-descargas';
-  const KEY   = 'mixy_downloaded';
 
   // Lanza un intent y resuelve true si algo se abrió (la página pasó a segundo plano).
   function fireIntent(url){
@@ -159,12 +158,12 @@
     const a = document.createElement('a');
     a.href = url; a.download = ''; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
   }
 
-  // ---- TV: un solo botón, cuatro estados ----
-  // La web no puede listar Descargas: el flag solo dice "ya se pidió la descarga",
-  // nunca "el APK está ahí". Por eso el texto lo dice así y hay enlace de repuesto.
+  // ---- TV: un solo botón, tres estados ----
+  // La web no puede listar Descargas ni saber si una descarga terminó, así que
+  // no guarda estado ni afirma nada de visitas anteriores: siempre descarga y
+  // solo dice lo que hizo en esta visita.
   const RELEASES = 'https://github.com/jjpb44/mixy/releases/latest';
   function tvSet(leadHTML, label, verHTML, opts){
     lead.innerHTML = leadHTML;
@@ -183,7 +182,7 @@
   }
 
   function tvInstall(){
-    tvSet('Ya descargaste Mixy.<br>Ábrelo desde Descargas.', 'Instalar mixy',
+    tvSet('Descarga enviada a tu tele.<br>Ábrela desde Descargas.', 'Instalar mixy',
           'Toca <b>' + (apkName || 'mixy.apk') + '</b> y elige <b>Instalar</b> · ' +
           '<a href="' + (apkUrl || RELEASES) + '">descargar de nuevo</a>',
           { onclick: (e) => { e.preventDefault(); openDownloads(tvNoDownloads); } });
@@ -202,17 +201,12 @@
   }
 
   if (isTV) {
-    let already = false;
-    try { already = localStorage.getItem(KEY) === '1'; } catch (e) {}
     if (!(await apkExists(apkUrl))) {
       // la última release no trae un APK de mixy: nunca prometer "Instalar"
       tvManual();
     } else if (location.hash === NO_DL) {
       // volvimos del intent sin que nada abriera: no descargar otra vez
       tvNoDownloads();
-    } else if (already) {
-      // visita previa: no se vuelve a descargar, se dice que ya se descargó
-      tvInstall();
     } else {
       tvDownloading();
       // estimación conservadora de duración por tamaño (≥2 MB/s), entre 8s y 40s
