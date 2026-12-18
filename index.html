@@ -121,23 +121,34 @@
   // muchos navegadores de TV se anuncian como "Mobile": el tamaño de pantalla manda
   const isTV = isAndroid && (tvUA || Math.max(screen.width, screen.height) >= 960);
   const isPhone = isAndroid && !isTV;
+  const isWindows = !isAndroid && (/Windows/i.test(ua) || /Windows/i.test((navigator.userAgentData && navigator.userAgentData.platform) || ''));
   const coarse = matchMedia('(pointer: coarse)').matches && touchPoints > 0;
 
   // nombre esperado del paquete en la última release: mixy.apk, mixy-1.2.3.apk, mixy_tv.apk…
   const APK_RE = /^mixy[\w.\-]*\.apk$/i;
+  // instalable de escritorio (mixy tv para Windows): mixy-tv.exe
+  const EXE_RE = /^mixy[\w.\-]*\.exe$/i;
 
   let apkUrl = null, apkMB = 0, apkName = '', version = '';
+  let exeUrl = null, exeMB = 0, exeVer = '';
   try {
     const r = await fetch('https://api.github.com/repos/jjpb44/mixy/releases/latest', {cache:'no-store'});
     if (r.ok) {
       const j = await r.json();
+      const tag = (j.tag_name||'').replace(/^v/,'');
       const apk = (j.assets || []).find(a => APK_RE.test((a.name || '').trim()) && a.size > 0);
+      const win = (j.assets || []).find(a => EXE_RE.test((a.name || '').trim()) && a.size > 0);
+      if (win) {
+        exeUrl = win.browser_download_url;
+        exeMB  = win.size / 1048576;
+        exeVer = tag;
+      }
       if (apk) {
         apkUrl = apk.browser_download_url;
         apkName = (apk.name || '').trim();
         apkMB  = apk.size / 1048576;
-        version = (j.tag_name||'').replace(/^v/,'') + ' · ' + apkMB.toFixed(1) + ' MB';
-      } else if (j.tag_name) version = (j.tag_name||'').replace(/^v/,'');
+        version = tag + ' · ' + apkMB.toFixed(1) + ' MB';
+      } else if (tag) version = tag;
     }
   } catch (e) {}
 
@@ -232,6 +243,14 @@
       tvh.addEventListener('click', (ev) => { ev.preventDefault(); location.reload(); }, {once:true});
     });
     ver.innerHTML = 'También puedes enviar el APK a tu tele por <b>LocalSend</b>.';
+  } else if (isWindows) {
+    // PC Windows: mixy tv (Android TV + Xuper) corre en este equipo
+    lead.innerHTML = 'mixy tv corre en tu PC.<br>Descárgalo, ábrelo y listo.';
+    dl.textContent = 'Descargar mixy tv para Windows';
+    dl.href = exeUrl || RELEASES;
+    ver.innerHTML = exeUrl
+      ? 'mixy tv' + (exeVer ? ' · versión ' + exeVer : '') + ' · ' + exeMB.toFixed(1) + ' MB'
+      : 'versión más reciente · <a href="' + RELEASES + '">ver releases</a>';
   } else {
     // escritorio: guiar, no descargar
     lead.innerHTML = 'mixy se instala en tu televisor.<br>No en este dispositivo.';
