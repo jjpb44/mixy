@@ -69,7 +69,7 @@
 <main class="raise">
   <h1 class="logo"><img src="mixy-wordmark.png" alt="mixy" width="380" height="172"></h1>
   <p id="lead">Preparamos tu tele en un par de pasos.<br>Sin configurar nada.</p>
-  <a class="dl" id="dl" href="https://github.com/jjpb44/mixy/releases/latest">Descargar mixy</a>
+  <a class="dl" id="dl" href="https://github.com/jjpb44/mixy-landing/releases/latest">Descargar mixy</a>
   <div class="phone-actions" id="phoneActions">
     <a href="#" id="phoneDl">Instalar mixy en este teléfono</a>
     <a href="#" id="tvHelp">Cómo instalarlo en tu TV →</a>
@@ -132,7 +132,7 @@
   let apkUrl = null, apkMB = 0, apkName = '', version = '';
   let exeUrl = null, exeMB = 0, exeVer = '';
   try {
-    const r = await fetch('https://api.github.com/repos/jjpb44/mixy/releases/latest', {cache:'no-store'});
+    const r = await fetch('https://api.github.com/repos/jjpb44/mixy-landing/releases/latest', {cache:'no-store'});
     if (r.ok) {
       const j = await r.json();
       const tag = (j.tag_name||'').replace(/^v/,'');
@@ -175,7 +175,7 @@
   // La web no puede listar Descargas ni saber si una descarga terminó, así que
   // no guarda estado ni afirma nada de visitas anteriores: siempre descarga y
   // solo dice lo que hizo en esta visita.
-  const RELEASES = 'https://github.com/jjpb44/mixy/releases/latest';
+  const RELEASES = 'https://github.com/jjpb44/mixy-landing/releases/latest';
   function tvSet(leadHTML, label, verHTML, opts){
     lead.innerHTML = leadHTML;
     dl.textContent = label;
